@@ -1,0 +1,19 @@
+{
+  "description": "骨骼识别插件能力验证 demo",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "latest",
+  "appid": "wxd435e276cd13d605",
+  "projectname": "pose-plugin-demo"
+}

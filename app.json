@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "pages/pose-test/pose-test"
+  ],
+  "window": {
+    "navigationBarTitleText": "骨骼识别插件验证"
+  },
+  "plugins": {
+    "bodyPose": {
+      "version": "1.5.2",
+      "provider": "wx6130e578c4a26a1a"
+    }
+  },
+  "permission": {
+    "scope.camera": {
+      "desc": "用于拍摄舞蹈视频进行骨骼识别测试"
+    }
+  }
+}

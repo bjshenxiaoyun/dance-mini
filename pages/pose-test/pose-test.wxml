@@ -1,0 +1,39 @@
+<view class="container">
+  <view class="section">
+    <button size="mini" bindtap="chooseVideo">选择本地视频</button>
+    <text class="hint">{{videoPath ? '已选视频：' + videoPath : '尚未选择视频'}}</text>
+  </view>
+
+  <video
+    wx:if="{{videoPath}}"
+    id="testVideo"
+    src="{{videoPath}}"
+    class="video"
+    controls
+  ></video>
+
+  <view class="section">
+    <button size="mini" type="primary" bindtap="startTest" disabled="{{!videoPath || testing}}">
+      {{testing ? '测试中...' : '开始逐帧识别测试'}}
+    </button>
+  </view>
+
+  <!-- 用于抽帧的离屏 canvas -->
+  <canvas type="2d" id="frameCanvas" class="hidden-canvas"></canvas>
+
+  <!-- 用于叠加显示关键点的 canvas -->
+  <canvas type="2d" id="drawCanvas" class="draw-canvas"></canvas>
+
+  <view class="stats">
+    <view>已处理帧数：{{stats.frameCount}}</view>
+    <view>成功识别帧数：{{stats.successCount}}</view>
+    <view>失败帧数：{{stats.failCount}}</view>
+    <view>平均单帧耗时：{{stats.avgCost}} ms</view>
+    <view>最近一次关键点数量：{{stats.lastKeypointCount}}</view>
+  </view>
+
+  <view class="log-title">日志</view>
+  <scroll-view class="log-box" scroll-y>
+    <view wx:for="{{logs}}" wx:key="index" class="log-line">{{item}}</view>
+  </scroll-view>
+</view>
