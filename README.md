@@ -1,54 +1,124 @@
-# 微信官方人体骨骼识别插件 — 能力验证 Demo
+# wxcloudrun-flask
+[![GitHub license](https://img.shields.io/github/license/WeixinCloud/wxcloudrun-express)](https://github.com/WeixinCloud/wxcloudrun-express)
+![GitHub package.json dependency version (prod)](https://img.shields.io/badge/python-3.7.3-green)
 
-## 用途
-在做任何自研/第三方姿态检测方案之前，先验证微信官方"人体骨骼识别"插件能否满足需求，特别是：
-- 能否处理**连续帧/视频流**，还是只支持单张静态图片
-- 单帧识别耗时、真机帧率
-- 返回的关键点数量、精度是否够用于"重点动作对比"
-- 是否有调用频率/次数限制（免费额度、QPS）
+微信云托管 python Flask 框架模版，实现简单的计数器读写接口，使用云托管 MySQL 读写、记录计数值。
 
-## 使用前必做：拿到真实插件 appid
+![](https://qcloudimg.tencent-cloud.cn/raw/be22992d297d1b9a1a5365e606276781.png)
 
-我目前无法通过联网搜索核实插件的准确 appid/最新版本号，**下面配置里的 `PLUGIN_APPID_PLACEHOLDER` 是占位符，不能直接用**。请按以下步骤获取真实值：
 
-1. 登录 [微信公众平台](https://mp.weixin.qq.com) → 你的小程序账号
-2. 左侧菜单「设置」→「第三方设置」→「插件管理」（或搜索"插件广场"）
-3. 搜索关键词："人体骨骼识别" / "人体关键点识别" / "AI开放能力"
-4. 找到对应插件后点「添加插件」，页面会显示该插件的 **appid** 和**最新版本号**
-5. 把这两个值填入 `app.json` 里 `plugins` 字段的对应位置
-6. 同时查看插件详情页的接口文档，确认调用方法名是否与 demo 中一致（不同版本插件 API 可能有差异，需要以你实际添加时看到的文档为准）
+## 快速开始
+前往 [微信云托管快速开始页面](https://developers.weixin.qq.com/miniprogram/dev/wxcloudrun/src/basic/guide.html)，选择相应语言的模板，根据引导完成部署。
 
-## 目录结构
+## 本地调试
+下载代码在本地调试，请参考[微信云托管本地调试指南](https://developers.weixin.qq.com/miniprogram/dev/wxcloudrun/src/guide/debug/)
+
+## 实时开发
+代码变动时，不需要重新构建和启动容器，即可查看变动后的效果。请参考[微信云托管实时开发指南](https://developers.weixin.qq.com/miniprogram/dev/wxcloudrun/src/guide/debug/dev.html)
+
+## Dockerfile最佳实践
+请参考[如何提高项目构建效率](https://developers.weixin.qq.com/miniprogram/dev/wxcloudrun/src/scene/build/speed.html)
+
+## 目录结构说明
+
+~~~
+.
+├── Dockerfile dockerfile       dockerfile
+├── README.md README.md         README.md文件
+├── container.config.json       模板部署「服务设置」初始化配置（二开请忽略）
+├── requirements.txt            依赖包文件
+├── config.py                   项目的总配置文件  里面包含数据库 web应用 日志等各种配置
+├── run.py                      flask项目管理文件 与项目进行交互的命令行工具集的入口
+└── wxcloudrun                  app目录
+    ├── __init__.py             python项目必带  模块化思想
+    ├── dao.py                  数据库访问模块
+    ├── model.py                数据库对应的模型
+    ├── response.py             响应结构构造
+    ├── templates               模版目录,包含主页index.html文件
+    └── views.py                执行响应的代码所在模块  代码逻辑处理主要地点  项目大部分代码在此编写
+~~~
+
+
+
+## 服务 API 文档
+
+### `GET /api/count`
+
+获取当前计数
+
+#### 请求参数
+
+无
+
+#### 响应结果
+
+- `code`：错误码
+- `data`：当前计数值
+
+##### 响应结果示例
+
+```json
+{
+  "code": 0,
+  "data": 42
+}
 ```
-pose-plugin-demo/
-├── app.js
-├── app.json          # 插件声明在这里，需要改 appid
-├── app.wxss
-├── project.config.json
-└── pages/
-    └── pose-test/
-        ├── pose-test.js    # 核心测试逻辑
-        ├── pose-test.json
-        ├── pose-test.wxml
-        └── pose-test.wxss
+
+#### 调用示例
+
+```
+curl https://<云托管服务域名>/api/count
 ```
 
-## 测试功能
-1. **拍摄/选择一段视频**，逐帧抽取（用 canvas 截取 video 当前帧）
-2. 对每一帧调用插件识别接口，记录：
-   - 单帧耗时（用于估算连续处理视频是否可行）
-   - 返回的关键点坐标和置信度
-3. 在 canvas 上把关键点画出来，叠加在原图上，直观看识别是否准确
-4. 界面上实时显示：已处理帧数、平均耗时、失败帧数
 
-## 如何判断插件是否够用
-跑完 demo 后重点看这几个数据（我会在 `pose-test.js` 里预留了打印/展示位置，你实测后往里填）：
 
-| 指标 | 期望 | 说明 |
-|---|---|---|
-| 单帧识别耗时 | 建议 <200ms | 否则处理一段十几秒的视频会很卡 |
-| 关键点数量 | 建议 ≥14 个主要关节 | 少于这个数很难做"重点动作对比" |
-| 连续帧识别稳定性 | 关键点不应大幅跳变 | 抖动大会导致对比结果不可信 |
-| 是否有调用限制 | 需确认免费额度/QPS | 关系到成本和是否要走审核加量 |
+### `POST /api/count`
 
-如果官方插件在耗时或关键点数量上不达标，再回到 [技术方案与产品建议.md](../技术方案与产品建议.md) 里的方案二（TensorFlow.js 小程序适配）。
+更新计数，自增或者清零
+
+#### 请求参数
+
+- `action`：`string` 类型，枚举值
+  - 等于 `"inc"` 时，表示计数加一
+  - 等于 `"clear"` 时，表示计数重置（清零）
+
+##### 请求参数示例
+
+```
+{
+  "action": "inc"
+}
+```
+
+#### 响应结果
+
+- `code`：错误码
+- `data`：当前计数值
+
+##### 响应结果示例
+
+```json
+{
+  "code": 0,
+  "data": 42
+}
+```
+
+#### 调用示例
+
+```
+curl -X POST -H 'content-type: application/json' -d '{"action": "inc"}' https://<云托管服务域名>/api/count
+```
+
+## 使用注意
+如果不是通过微信云托管控制台部署模板代码，而是自行复制/下载模板代码后，手动新建一个服务并部署，需要在「服务设置」中补全以下环境变量，才可正常使用，否则会引发无法连接数据库，进而导致部署失败。
+- MYSQL_ADDRESS
+- MYSQL_PASSWORD
+- MYSQL_USERNAME
+以上三个变量的值请按实际情况填写。如果使用云托管内MySQL，可以在控制台MySQL页面获取相关信息。
+
+
+
+## License
+
+[MIT](./LICENSE)
